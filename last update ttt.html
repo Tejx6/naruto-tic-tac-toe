@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Naruto vs Sasuke - Tic Tac Toe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rock+Salt&display=swap" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/ninja-naruto" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Rock Salt', cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.5s ease, color 0.5s ease;
+      background: url('https://wallpapers.com/images/featured-full/naruto-vs-sasuke-bum1g0dwgkvbjff4.jpg') no-repeat center center fixed;
+      background-size: cover;
+      animation: moveBg 60s linear infinite;
+      overflow: hidden;
+    }
+
+    @keyframes moveBg {
+      0% { background-position: center center; }
+      50% { background-position: center left; }
+      100% { background-position: center center; }
+    }
+
+    body.dark-mode {
+      background: linear-gradient(to right, #0f172a, #1e293b);
+      animation: none;
+    }
+
+    h1 {
+      margin: 20px 0 10px;
+      color: #fff;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 5px #000;
+      text-align: center;
+      transition: color 0.5s ease;
+    }
+
+    #watermark {
+      position: absolute;
+      top: 10px;
+      font-size: 1.2em;
+      color: #39ff14;
+      text-shadow:
+        0 0 5px #39ff14,
+        0 0 10px #39ff14,
+        0 0 20px #39ff14,
+        0 0 40px #0f0,
+        0 0 80px #0f0;
+      z-index: 1000;
+      font-weight: bold;
+      animation: glowPulse 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 5px #39ff14; }
+      to {
+        text-shadow:
+          0 0 10px #39ff14,
+          0 0 20px #39ff14,
+          0 0 40px #0f0,
+          0 0 80px #0f0;
+      }
+    }
+
+    #game {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      width: 90vmin;
+      height: 90vmin;
+      max-width: 400px;
+      max-height: 400px;
+      z-index: 1;
+      animation: fadeIn 1s ease;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #000;
+    }
+
+    .cell {
+      width: 100%;
+      height: 100%;
+      background: #fefefe;
+      border: 4px solid #ff6a00;
+      font-size: 8vmin;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 0 10px #1e1b4b, 0 0 10px #ff6a00;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      line-height: 0;
+      position: relative;
+    }
+
+    .cell:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ffe08a, inset 0 0 10px #fb923c;
+    }
+
+    .cell.X::after,
+    .cell.O::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 10%, transparent 70%);
+      z-index: -1;
+      border-radius: 50%;
+      animation: chakraAura 1.5s infinite ease-in-out alternate;
+    }
+
+    .cell.X {
+      color: #e11d48;
+      text-shadow: 2px 2px 3px #7f1d1d;
+    }
+
+    .cell.X::after {
+      box-shadow: 0 0 15px #ff3b3b, 0 0 30px #e11d48;
+    }
+
+    .cell.O {
+      color: #2563eb;
+      text-shadow: 2px 2px 3px #1e3a8a;
+    }
+
+    .cell.O::after {
+      box-shadow: 0 0 15px #60a5fa, 0 0 30px #2563eb;
+    }
+
+    @keyframes chakraAura {
+      from { transform: scale(1); opacity: 0.8; }
+      to { transform: scale(1.2); opacity: 0.4; }
+    }
+
+    .cell.winner {
+      background: #facc15;
+      box-shadow: 0 0 20px #facc15, 0 0 10px #fbbf24;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 1.2em;
+      color: #fff;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #111;
+      color: #fff;
+      transition: background 0.3s ease;
+      font-family: 'Ninja Naruto', sans-serif;
+    }
+
+    button:hover {
+      background: #333;
+    }
+
+    #resultScreen {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0,0,0,0.85);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      z-index: 999;
+      animation: animeGlow 1s ease;
+      background-size: cover;
+      background-position: center;
+      backdrop-filter: blur(2px);
+    }
+
+    #resultScreen h2 {
+      font-size: 2em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px #000;
+      animation: bounceIn 0.7s ease forwards;
+    }
+
+    #resultGif {
+      max-width: 60vw;
+      max-height: 40vh;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #fff;
+    }
+
+    #newGameBtn {
+      background: #f97316;
+      box-shadow: 0 0 8px #fb923caa;
+    }
+
+    #newGameBtn:hover {
+      background: #fb923c;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      80% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes animeGlow {
+      0% { opacity: 0; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #flames {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .flame {
+      position: absolute;
+      bottom: -50px;
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle, #ff7300 0%, rgba(255, 0, 0, 0.6) 70%);
+      border-radius: 50%;
+      animation: rise 5s linear infinite;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="flames"></div>
+  <div id="watermark">TEJX6 MAYEKAR</div>
+  <h1>🌀 Naruto vs Sasuke - Tic Tac Toe</h1>
+  <div id="game"></div>
+  <div id="status">Player X's turn</div>
+  <button id="reset">Restart Game</button>
+  <button id="scoreboardBtn">Open Scoreboard</button>
+  <button onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+  <button onclick="toggleMusic()">🎵 Toggle Music</button>
+
+  <audio id="bgMusic" loop autoplay>
+    <source src="https://archive.org/download/tvtunes_8663/Naruto%20-%20I%20Said%20Im%20Naruto.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Sound Effects -->
+  <audio id="soundX" src="https://cdn.pixabay.com/audio/2022/03/15/audio_d49c7120d0.mp3"></audio>
+  <audio id="soundO" src="https://cdn.pixabay.com/audio/2022/03/15/audio_a052d59a15.mp3"></audio>
+  <audio id="soundWin" src="https://cdn.pixabay.com/audio/2021/08/04/audio_c6e0ef5cb6.mp3"></audio>
+
+  <div id="resultScreen">
+    <img id="resultGif" src="" alt="Reaction">
+    <h2 id="resultText"></h2>
+    <button id="newGameBtn">Play Again</button>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const status = document.getElementById("status");
+    const reset = document.getElementById("reset");
+    const scoreboardBtn = document.getElementById("scoreboardBtn");
+    const resultScreen = document.getElementById("resultScreen");
+    const resultText = document.getElementById("resultText");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const resultGif = document.getElementById("resultGif");
+    const music = document.getElementById("bgMusic");
+    const soundX = document.getElementById("soundX");
+    const soundO = document.getElementById("soundO");
+    const soundWin = document.getElementById("soundWin");
+
+    let currentPlayer = "X";
+    let cells = Array(9).fill(null);
+    let isGameOver = false;
+    let score = { X: 0, O: 0, draws: 0 };
+
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    function checkWinner() {
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+          document.querySelectorAll(".cell")[a].classList.add("winner");
+          document.querySelectorAll(".cell")[b].classList.add("winner");
+          document.querySelectorAll(".cell")[c].classList.add("winner");
+          return cells[a];
+        }
+      }
+      return null;
+    }
+
+    function showResultScreen(message) {
+      resultText.textContent = message;
+      resultGif.src = message.includes("X")
+        ? "https://media1.tenor.com/m/QmxOV23gdBIAAAAC/buenas-noches.gif"
+        : message.includes("O")
+        ? "https://media1.tenor.com/m/jFw_pCB83JEAAAAC/mangekyou-sharingan.gif"
+        : "https://media.tenor.com/yheo1GGu3FwAAAAC/naruto-shippuden-naruto.gif";
+      resultScreen.style.display = "flex";
+      soundWin.play();
+    }
+
+    function updateStatus() {
+      const winner = checkWinner();
+      if (winner) {
+        isGameOver = true;
+        score[winner]++;
+        setTimeout(() => showResultScreen(`Player ${winner} Wins!`), 500);
+      } else if (cells.every(cell => cell)) {
+        isGameOver = true;
+        score.draws++;
+        setTimeout(() => showResultScreen("It's a Draw!"), 500);
+      } else {
+        status.textContent = `Player ${currentPlayer}'s turn`;
+      }
+    }
+
+    function createBoard() {
+      game.innerHTML = "";
+      cells = Array(9).fill(null);
+      isGameOver = false;
+      currentPlayer = "X";
+      resultScreen.style.display = "none";
+      updateStatus();
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.addEventListener("click", () => handleClick(i));
+        game.appendChild(cell);
+      }
+    }
+
+    function handleClick(index) {
+      if (isGameOver || cells[index]) return;
+      cells[index] = currentPlayer;
+      const cellEl = game.children[index];
+      cellEl.textContent = currentPlayer;
+      cellEl.classList.add(currentPlayer);
+      if (currentPlayer === "X") soundX.play();
+      else soundO.play();
+      updateStatus();
+      if (!isGameOver) {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        updateStatus();
+      }
+    }
+
+    reset.addEventListener("click", createBoard);
+    newGameBtn.addEventListener("click", createBoard);
+
+    scoreboardBtn.addEventListener("click", () => {
+      const w = window.open("", "_blank");
+      w.document.write(`
+        <html>
+        <head>
+          <link href="https://fonts.cdnfonts.com/css/ninja-naruto" rel="stylesheet">
+          <title>Scoreboard</title>
+          <style>
+            body {
+              font-family: 'Ninja Naruto', sans-serif;
+              background: url('https://wallpapers.com/images/high/corresponding-powers-of-naruto-and-sasuke-kfwsjebclftrj43s.webp') no-repeat center center fixed;
+              background-size: cover;
+              color: white;
+              text-align: center;
+              padding: 50px;
+              animation: fadeInScore 1.5s ease forwards;
+              opacity: 0;
+            }
+            @keyframes fadeInScore {
+              to { opacity: 1; }
+            }
+            .score { margin: 20px 0; }
+            button {
+              margin-top: 40px;
+              padding: 10px 20px;
+              background: #1f2937;
+              color: #fff;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+              font-family: 'Ninja Naruto', sans-serif;
+            }
+            button:hover { background: #374151; }
+          </style>
+        </head>
+        <body>
+          <h1>🏆 Naruto vs Sasuke Scoreboard</h1>
+          <div class="score">Naruto (X): ${score.X}</div>
+          <div class="score">Sasuke (O): ${score.O}</div>
+          <div class="score">Draws: ${score.draws}</div>
+          <button onclick="window.close()">Return to Game</button>
+        </body>
+        </html>
+      `);
+    });
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+
+    function toggleMusic() {
+      music.paused ? music.play() : music.pause();
+    }
+
+    function createFlames() {
+      const flames = document.getElementById('flames');
+      for (let i = 0; i < 60; i++) {
+        const flame = document.createElement('div');
+        flame.className = 'flame';
+        flame.style.left = Math.random() * 100 + 'vw';
+        flame.style.animationDuration = (3 + Math.random() * 3) + 's';
+        flames.appendChild(flame);
+      }
+    }
+
+    createFlames();
+    createBoard();
+  </script>
+</body>
+</html>
